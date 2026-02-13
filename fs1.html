@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html ng-app="todoApp">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskMaster Hub - ToDo List</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            align-items: center;
+        }
+        h1 {
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 5px 0;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        button {
+            margin-left: 5px;
+        }
+        .filter-btn {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body ng-controller="TodoController">
+    <h1>My Todo List</h1>
+    <p>
+        {{ remaining() }} of {{ todos.length }} remaining
+        <button ng-click="archive()">Archive</button>
+    </p>
+    <button class="filter-btn" ng-click="statusFilter = ''">All</button>
+    <button class="filter-btn" ng-click="statusFilter = false">Pending</button>
+    <button class="filter-btn" ng-click="statusFilter = true">Completed</button>
+
+    <ul>
+        <li ng-repeat="todo in todos | filter:{completed: statusFilter}">
+            <input type="checkbox" ng-model="todo.completed">
+            <span ng-class="{'completed': todo.completed}" ng-hide="todo.editing">
+                {{ todo.text }}
+            </span>
+            <input type="text" ng-model="todo.text" ng-show="todo.editing">
+            <button ng-click="todo.editing = !todo.editing">
+                {{ todo.editing ? 'Save' : 'Edit' }}
+            </button>
+            <button ng-click="deleteTodo($index)">Delete</button>
+        </li>
+    </ul>
+    <br>
+    <input type="text" ng-model="newTodo" placeholder="Add new task here">
+    <button ng-click="addTodo()">Add</button>
+    <script>
+        var app = angular.module('todoApp', []);
+        app.controller('TodoController', function($scope) {
+            $scope.todos = [
+                { text: 'Learn AngularJS', completed: false },
+                { text: 'Build ToDo App', completed: false },
+                { text: 'Submit Assignment', completed: false }
+            ];
+            $scope.addTodo = function() {
+                if ($scope.newTodo) {
+                    $scope.todos.push({
+                        text: $scope.newTodo,
+                        completed: false
+                    });
+                    $scope.newTodo = "";
+                }
+            };
+            $scope.deleteTodo = function(index) {
+                $scope.todos.splice(index, 1);
+            };
+            $scope.remaining = function() {
+                var count = 0;
+                angular.forEach($scope.todos, function(todo) {
+                    count += todo.completed ? 0 : 1;
+                });
+                return count;
+            };
+            $scope.archive = function() {
+                var oldTodos = $scope.todos;
+                $scope.todos = [];
+                angular.forEach(oldTodos, function(todo) {
+                    if (!todo.completed) {
+                        $scope.todos.push(todo);
+                    }
+                });
+            };
+
+        });
+    </script>
+</body>
+</html>
